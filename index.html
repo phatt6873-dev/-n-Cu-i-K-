@@ -855,7 +855,7 @@
         <form id="form-reset-password" class="auth-form" novalidate hidden>
           <div id="reset-step-email">
             <p class="settings-hint" style="margin-top:0; margin-bottom:14px;">
-              Nhập email bạn đã đăng ký. Hệ thống sẽ gửi <strong>mã xác nhận 6 số</strong> về hộp thư của bạn.
+              Nhập email bạn đã đăng ký. Hệ thống sẽ gửi <strong>email đặt lại mật khẩu</strong> về hộp thư của bạn.
             </p>
             <div class="form-field">
               <label for="reset-email">Email đã đăng ký</label>
@@ -863,25 +863,31 @@
             </div>
             <span id="reset-email-error" class="field-error" role="alert"></span>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" id="btn-send-otp" class="btn btn-primary" style="flex:1;">Gửi mã về Email</button>
+              <button type="button" id="btn-send-otp" class="btn btn-primary" style="flex:1;">Gửi email khôi phục</button>
               <button type="button" id="btn-back-to-login" class="btn btn-outline">← Quay lại</button>
             </div>
           </div>
 
           <div id="reset-step-verify" hidden>
             <div id="reset-status-box" class="otp-status-box" role="status" aria-live="polite"></div>
-            <div class="form-field">
-              <label for="reset-otp">Mã xác nhận 6 số từ Email</label>
-              <input type="text" id="reset-otp" class="retro-input otp-input" placeholder="Nhập 6 chữ số..." maxlength="6" inputmode="numeric" autocomplete="one-time-code" required />
+            <div id="reset-otp-fields">
+              <div class="form-field">
+                <label for="reset-otp">Mã xác nhận 6 số từ Email</label>
+                <input type="text" id="reset-otp" class="retro-input otp-input" placeholder="Nhập 6 chữ số..." maxlength="6" inputmode="numeric" autocomplete="one-time-code" required />
+              </div>
+              <div class="form-field">
+                <label for="reset-new-pw">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                <input type="password" id="reset-new-pw" class="retro-input" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" />
+              </div>
+              <span id="reset-error" class="field-error" role="alert"></span>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-warning" style="flex:1;">Đổi mật khẩu</button>
+                <button type="button" id="btn-resend-otp" class="btn btn-outline">Gửi lại mã</button>
+              </div>
             </div>
-            <div class="form-field">
-              <label for="reset-new-pw">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-              <input type="password" id="reset-new-pw" class="retro-input" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" />
-            </div>
-            <span id="reset-error" class="field-error" role="alert"></span>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="submit" class="btn btn-warning" style="flex:1;">Đổi mật khẩu</button>
-              <button type="button" id="btn-resend-otp" class="btn btn-outline">Gửi lại mã</button>
+            <div id="reset-link-actions" style="display:flex; gap:10px; flex-wrap:wrap;" hidden>
+              <button type="button" id="btn-reset-done-login" class="btn btn-primary" style="flex:1;">Quay lại Đăng nhập</button>
+              <button type="button" id="btn-resend-link" class="btn btn-outline">Gửi lại email</button>
             </div>
           </div>
         </form>

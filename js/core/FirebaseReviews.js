@@ -1,11 +1,10 @@
 /**
  * @file FirebaseReviews.js
- * @description Đồng bộ Đánh giá người chơi theo thời gian thực (Realtime) giữa MỌI MÁY / MỌI NGƯỜI DÙNG
- * bằng Firebase Firestore miễn phí (chạy trực tiếp trên GitHub Pages, không cần server backend).
- *
- * HƯỚNG DẪN KÍCH HOẠT:
- * Dán đối tượng firebaseConfig lấy từ https://console.firebase.google.com/ vào FIREBASE_CONFIG bên dưới.
- * Khi chưa dán cấu hình, web tự lưu cục bộ bằng localStorage để không bị lỗi.
+ * @description Kết nối dùng chung tới Firebase (App + Authentication + Cloud Firestore)
+ * cho dự án MARIO PIXEL:
+ * - Đồng bộ tài khoản người chơi đa thiết bị bằng Firebase Authentication (Email/Password).
+ * - Đồng bộ tiến độ màn chơi, xu, điểm cao, 6 thành tựu & nhân vật lên Firestore (/users/{uid}).
+ * - Đồng bộ đánh giá người chơi theo thời gian thực giữa mọi máy (/reviews/{reviewId}).
  */
 
 export const FIREBASE_CONFIG = {
@@ -19,11 +18,13 @@ export const FIREBASE_CONFIG = {
 };
 
 const FIREBASE_APP_CDN = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+const FIREBASE_AUTH_CDN = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 const FIREBASE_FIRESTORE_CDN = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-const REVIEWS_COLLECTION = 'reviews';
 
-let firestoreApi = null;
-let dbInstance = null;
+const REVIEWS_COLLECTION = 'reviews';
+const USERS_COLLECTION = 'users';
+
+let cachedServices = null;
 let initPromise = null;
 
 export function isFirebaseConfigured() {
@@ -34,22 +35,27 @@ export function isFirebaseConfigured() {
   );
 }
 
-async function ensureFirestore() {
+/**
+ * Khởi tạo 1 lần duy nhất Firebase App, Firebase Auth và Cloud Firestore.
+ */
+export async function getFirebaseServices() {
   if (!isFirebaseConfigured()) return null;
-  if (dbInstance && firestoreApi) return { db: dbInstance, fs: firestoreApi };
+  if (cachedServices) return cachedServices;
 
   if (!initPromise) {
     initPromise = (async () => {
-      const [appMod, fsMod] = await Promise.all([
+      const [appMod, authMod, fsMod] = await Promise.all([
         import(FIREBASE_APP_CDN),
+        import(FIREBASE_AUTH_CDN),
         import(FIREBASE_FIRESTORE_CDN)
       ]);
       const app = appMod.initializeApp(FIREBASE_CONFIG);
-      dbInstance = fsMod.getFirestore(app);
-      firestoreApi = fsMod;
-      return { db: dbInstance, fs: firestoreApi };
+      const fbAuth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app);
+      cachedServices = { app, fbAuth, authMod, db, fs: fsMod };
+      return cachedServices;
     })().catch((err) => {
-      console.warn('[FirebaseReviews] Không thể khởi tạo Firestore:', err);
+      console.warn('[Firebase] Không thể khởi tạo dịch vụ Firebase:', err);
       initPromise = null;
       return null;
     });
@@ -59,15 +65,116 @@ async function ensureFirestore() {
 }
 
 /**
+ * Chuẩn hóa dữ liệu tiến độ người chơi theo đúng schema bảo mật Firestore (/users/{uid}).
+ */
+function buildCleanUserVaultDoc(vault) {
+  const validChars = ['mario', 'luigi', 'toad'];
+  const rawChar = vault && vault.profile && vault.profile.character;
+  const character = validChars.includes(rawChar) ? rawChar : 'mario';
+
+  const rawName = String((vault && vault.profile && (vault.profile.displayName || vault.profile.name)) || 'Người chơi').trim();
+  const displayName = (rawName.length >= 2 ? rawName : 'Người chơi').slice(0, 40);
+  const avatar = String((vault && vault.profile && vault.profile.avatar) || '🔴').slice(0, 8);
+
+  const unlockedSet = new Set(
+    Array.isArray(vault && vault.unlockedLevels) ? vault.unlockedLevels.map(String) : []
+  );
+  unlockedSet.add('1-1');
+  unlockedSet.add('speed-1');
+  const unlockedLevels = Array.from(unlockedSet).slice(0, 10);
+
+  const s = (vault && vault.stats) || {};
+  const stats = {
+    totalCoins: Math.max(0, Math.round(Number(s.totalCoins) || 0)),
+    totalEnemies: Math.max(0, Math.round(Number(s.totalEnemies) || 0)),
+    totalPlayTime: Math.max(0, Math.round(Number(s.totalPlayTime) || 0)),
+    levelsCleared: Math.max(0, Math.round(Number(s.levelsCleared) || 0)),
+    deaths: Math.max(0, Math.round(Number(s.deaths) || 0))
+  };
+
+  const bestScores = {};
+  if (vault && vault.bestScores && typeof vault.bestScores === 'object') {
+    Object.entries(vault.bestScores).slice(0, 20).forEach(([k, v]) => {
+      bestScores[String(k).slice(0, 24)] = Math.max(0, Math.round(Number(v) || 0));
+    });
+  }
+
+  const achievements = {};
+  if (vault && vault.achievements && typeof vault.achievements === 'object') {
+    Object.entries(vault.achievements).slice(0, 20).forEach(([k, v]) => {
+      if (v) achievements[String(k).slice(0, 32)] = String(v).slice(0, 40);
+    });
+  }
+
+  return {
+    displayName,
+    avatar,
+    character,
+    unlockedLevels,
+    stats,
+    bestScores,
+    achievements,
+    updatedAtMs: Date.now()
+  };
+}
+
+/**
+ * Lưu tiến độ, thành tựu & hồ sơ của chính người dùng đang đăng nhập lên Firestore (/users/{uid}).
+ * @param {string} uid
+ * @param {object} vault
+ */
+export async function saveCloudUserVault(uid, vault) {
+  if (!uid) return { ok: false, skipped: true };
+  const svc = await getFirebaseServices();
+  if (!svc) return { ok: false, skipped: true };
+
+  try {
+    const payload = buildCleanUserVaultDoc(vault);
+    await svc.fs.setDoc(svc.fs.doc(svc.db, USERS_COLLECTION, String(uid)), payload);
+    return { ok: true };
+  } catch (err) {
+    console.warn('[Firebase] Lỗi đồng bộ tiến độ lên Cloud:', err);
+    return { ok: false, error: err.message };
+  }
+}
+
+/**
+ * Đăng ký lắng nghe Realtime tiến độ, thành tựu & hồ sơ của chính người dùng (/users/{uid}).
+ * @param {string} uid
+ * @param {(cloudVault: object | null) => void} onVaultChanged
+ * @returns {Promise<(() => void) | null>}
+ */
+export async function subscribeCloudUserVault(uid, onVaultChanged) {
+  if (!uid) return null;
+  const svc = await getFirebaseServices();
+  if (!svc) return null;
+
+  const docRef = svc.fs.doc(svc.db, USERS_COLLECTION, String(uid));
+  return svc.fs.onSnapshot(
+    docRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onVaultChanged(null);
+        return;
+      }
+      onVaultChanged(snap.data());
+    },
+    (err) => {
+      console.warn('[Firebase] Lỗi lắng nghe tiến độ Cloud:', err);
+    }
+  );
+}
+
+/**
  * Đăng ký lắng nghe Realtime toàn bộ đánh giá từ Firebase Firestore.
  * Mọi đánh giá mới từ bất kỳ thiết bị nào sẽ tự động hiện lên web ngay lập tức!
  * @param {(reviews: Array<object>) => void} onReviewsChanged
  */
 export async function initCloudReviews(onReviewsChanged) {
-  const ready = await ensureFirestore();
-  if (!ready) return null;
+  const svc = await getFirebaseServices();
+  if (!svc) return null;
 
-  const { db, fs } = ready;
+  const { db, fs } = svc;
   const q = fs.query(
     fs.collection(db, REVIEWS_COLLECTION),
     fs.orderBy('createdAtMs', 'desc'),
@@ -106,12 +213,12 @@ export async function initCloudReviews(onReviewsChanged) {
  * @param {object} record
  */
 export async function saveCloudReview(record) {
-  const ready = await ensureFirestore();
-  if (!ready) return { ok: false, skipped: true };
+  const svc = await getFirebaseServices();
+  if (!svc) return { ok: false, skipped: true };
 
-  const { db, fs } = ready;
+  const { db, fs } = svc;
   try {
-    const docId = String(record.id || record.userId || `rev_${Date.now()}`);
+    const docId = String(record.id || `rev_${record.userId || Date.now()}`);
     await fs.setDoc(fs.doc(db, REVIEWS_COLLECTION, docId), {
       userId: String(record.userId || ''),
       username: String(record.username || 'player').slice(0, 30),
@@ -131,14 +238,14 @@ export async function saveCloudReview(record) {
 }
 
 /**
- * Xóa đánh giá của chính người dùng trên Firebase Firestore.
+ * Xóa đánh giá của chính người dùng trên Firebase Firestore (chỉ chính chủ mới xóa được).
  * @param {string} reviewId
  */
 export async function deleteCloudReview(reviewId) {
-  const ready = await ensureFirestore();
-  if (!ready) return { ok: false, skipped: true };
+  const svc = await getFirebaseServices();
+  if (!svc) return { ok: false, skipped: true };
 
-  const { db, fs } = ready;
+  const { db, fs } = svc;
   try {
     await fs.deleteDoc(fs.doc(db, REVIEWS_COLLECTION, String(reviewId)));
     return { ok: true };

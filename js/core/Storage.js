@@ -7,7 +7,13 @@
 
 import { eventBus, EVENTS } from './EventBus.js';
 import { auth } from './Auth.js';
-import { initCloudReviews, saveCloudReview, deleteCloudReview } from './FirebaseReviews.js';
+import {
+  initCloudReviews,
+  saveCloudReview,
+  deleteCloudReview,
+  saveCloudUserVault,
+  subscribeCloudUserVault
+} from './FirebaseReviews.js';
 
 const VAULT_PREFIX = 'mario_portal_vault_v2_';
 const LEADERBOARD_KEY = 'mario_portal_leaderboard_v2';
@@ -153,6 +159,9 @@ export class StorageManager {
     this.leaderboard = this.loadLeaderboard();
     this.reviews = this.loadReviews();
     this.state = this.loadCurrentVault();
+    this.unsubUserVault = null;
+    this.cloudSyncTimer = null;
+    this.applyingCloudVault = false;
 
     // Một lần duy nhất: tự chuyển sang giao diện Tối chuẩn mẫu EndGam khi nâng cấp
     if (!localStorage.getItem('mario_portal_endgam_theme_v1')) {
@@ -168,15 +177,110 @@ export class StorageManager {
       eventBus.emit(EVENTS.REVIEWS_UPDATED, this.reviews);
     });
 
-    // Khi đăng nhập / đăng xuất / đăng ký mới -> nạp đúng kho dữ liệu riêng của tài khoản đó
+    // Khi đăng nhập / đăng xuất / đăng ký mới -> nạp kho dữ liệu riêng & đồng bộ Cloud Firestore (/users/{uid})
     eventBus.on(EVENTS.AUTH_CHANGED, () => {
+      this.stopCloudVaultSubscription();
       this.state = this.loadCurrentVault();
       this.syncUserProfileToVault();
+      this.startCloudVaultSubscription();
       eventBus.emit(EVENTS.PROFILE_UPDATED, this.getProfile());
       eventBus.emit(EVENTS.SETTINGS_UPDATED, this.getSettings());
       eventBus.emit(EVENTS.CUSTOM_LEVELS_UPDATED, this.state.customLevels);
       eventBus.emit(EVENTS.LEADERBOARD_UPDATED, this.leaderboard);
       eventBus.emit(EVENTS.REVIEWS_UPDATED, this.reviews);
+    });
+  }
+
+  stopCloudVaultSubscription() {
+    if (this.unsubUserVault) {
+      try {
+        this.unsubUserVault();
+      } catch {
+        // ignore unsubscribe errors
+      }
+      this.unsubUserVault = null;
+    }
+    if (this.cloudSyncTimer) {
+      clearTimeout(this.cloudSyncTimer);
+      this.cloudSyncTimer = null;
+    }
+  }
+
+  startCloudVaultSubscription() {
+    const user = auth.getCurrentUser();
+    if (!user || !user.isCloud) return;
+
+    const uid = user.id;
+    subscribeCloudUserVault(uid, (cloudDoc) => {
+      const activeUser = auth.getCurrentUser();
+      if (!activeUser || activeUser.id !== uid) return;
+
+      if (!cloudDoc) {
+        // Tài khoản mới đăng ký -> khởi tạo kho tiến độ Cloud lần đầu
+        saveCloudUserVault(uid, this.state);
+        return;
+      }
+
+      this.applyingCloudVault = true;
+      try {
+        const mergedUnlocked = Array.from(new Set([
+          '1-1',
+          'speed-1',
+          ...(Array.isArray(this.state.unlockedLevels) ? this.state.unlockedLevels : []),
+          ...(Array.isArray(cloudDoc.unlockedLevels) ? cloudDoc.unlockedLevels : [])
+        ]));
+
+        const cStats = cloudDoc.stats || {};
+        const lStats = this.state.stats || {};
+        this.state.stats = {
+          ...lStats,
+          totalCoins: Math.max(Number(lStats.totalCoins) || 0, Number(cStats.totalCoins) || 0),
+          totalEnemies: Math.max(Number(lStats.totalEnemies) || 0, Number(cStats.totalEnemies) || 0),
+          totalPlayTime: Math.max(Number(lStats.totalPlayTime) || 0, Number(cStats.totalPlayTime) || 0),
+          levelsCleared: Math.max(Number(lStats.levelsCleared) || 0, Number(cStats.levelsCleared) || 0),
+          deaths: Math.max(Number(lStats.deaths) || 0, Number(cStats.deaths) || 0)
+        };
+
+        const mergedBest = { ...(this.state.bestScores || {}) };
+        if (cloudDoc.bestScores && typeof cloudDoc.bestScores === 'object') {
+          Object.entries(cloudDoc.bestScores).forEach(([lvlId, score]) => {
+            mergedBest[lvlId] = Math.max(Number(mergedBest[lvlId]) || 0, Number(score) || 0);
+          });
+        }
+
+        const mergedAch = {
+          ...(this.state.achievements || {}),
+          ...(cloudDoc.achievements && typeof cloudDoc.achievements === 'object' ? cloudDoc.achievements : {})
+        };
+
+        this.state.unlockedLevels = mergedUnlocked;
+        this.state.bestScores = mergedBest;
+        this.state.achievements = mergedAch;
+        this.state.profile = {
+          name: cloudDoc.displayName || activeUser.displayName,
+          displayName: cloudDoc.displayName || activeUser.displayName,
+          avatar: cloudDoc.avatar || this.state.profile.avatar || '🔴',
+          character: CHARACTERS[cloudDoc.character] ? cloudDoc.character : (this.state.profile.character || 'mario')
+        };
+
+        auth.syncCloudProfileMeta({
+          displayName: this.state.profile.displayName,
+          avatar: this.state.profile.avatar,
+          character: this.state.profile.character
+        });
+
+        localStorage.setItem(this.getActiveVaultKey(), JSON.stringify(this.state));
+        eventBus.emit(EVENTS.PROFILE_UPDATED, this.getProfile());
+      } finally {
+        this.applyingCloudVault = false;
+      }
+    }).then((unsub) => {
+      const activeUser = auth.getCurrentUser();
+      if (!activeUser || activeUser.id !== uid) {
+        if (typeof unsub === 'function') unsub();
+        return;
+      }
+      this.unsubUserVault = typeof unsub === 'function' ? unsub : null;
     });
   }
 
@@ -345,6 +449,19 @@ export class StorageManager {
       localStorage.setItem(this.getActiveVaultKey(), JSON.stringify(this.state));
     } catch (err) {
       console.error('[Storage] Lỗi lưu localStorage:', err);
+    }
+
+    const user = auth.getCurrentUser();
+    if (!this.applyingCloudVault && user && user.isCloud) {
+      if (this.cloudSyncTimer) clearTimeout(this.cloudSyncTimer);
+      const uid = user.id;
+      this.cloudSyncTimer = setTimeout(() => {
+        this.cloudSyncTimer = null;
+        const activeUser = auth.getCurrentUser();
+        if (activeUser && activeUser.id === uid) {
+          saveCloudUserVault(uid, this.state);
+        }
+      }, 350);
     }
   }
 

@@ -371,14 +371,23 @@ export class UIManager {
       tabBtn.addEventListener('click', () => this.switchAuthTab(tabBtn.dataset.authTab));
     });
 
-    // Xử lý Đăng nhập gọn (Email hoặc username cũ)
+    // Xử lý Đăng nhập đồng bộ Cloud (Firebase Auth)
     this.loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       this.loginError.textContent = '';
       const identifier = document.getElementById('login-username').value;
       const password = document.getElementById('login-password').value;
+      const submitBtn = this.loginForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ĐANG ĐĂNG NHẬP...';
+      }
 
       const res = await auth.login({ identifier, password });
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ĐĂNG NHẬP';
+      }
       if (!res.ok) {
         this.loginError.textContent = res.error;
         audioManager.playSFX('hurt');
@@ -391,19 +400,28 @@ export class UIManager {
       this.showToast({
         type: 'success',
         title: 'Đăng nhập thành công!',
-        message: `Chào mừng ${res.user.displayName} quay trở lại.`
+        message: `Chào mừng ${res.user.displayName} quay trở lại (đã đồng bộ tiến độ).`
       });
     });
 
-    // Xử lý Đăng ký siêu gọn (3 trường: Tên hiển thị, Email, Mật khẩu)
+    // Xử lý Đăng ký siêu gọn (3 trường: Tên tài khoản, Email, Mật khẩu)
     this.registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       this.regError.textContent = '';
       const displayName = document.getElementById('reg-displayname').value;
       const email = document.getElementById('reg-email').value;
       const password = document.getElementById('reg-password').value;
+      const submitBtn = this.registerForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ĐANG TẠO TÀI KHOẢN...';
+      }
 
       const res = await auth.register({ displayName, email, password });
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'TẠO TÀI KHOẢN';
+      }
       if (!res.ok) {
         this.regError.textContent = res.error;
         audioManager.playSFX('hurt');
@@ -416,18 +434,22 @@ export class UIManager {
       this.showToast({
         type: 'success',
         title: 'Tạo tài khoản thành công!',
-        message: `Xin chào ${res.user.displayName} (${res.user.email}).`
+        message: `Xin chào ${res.user.displayName} (${res.user.email}). Tiến độ của bạn sẽ tự động đồng bộ mọi thiết bị!`
       });
     });
 
-    // Quên mật khẩu qua Email OTP 6 số
+    // Quên mật khẩu (Firebase Reset Link hoặc OTP dự phòng)
     const stepEmail = document.getElementById('reset-step-email');
     const stepVerify = document.getElementById('reset-step-verify');
+    const resetOtpFields = document.getElementById('reset-otp-fields');
+    const resetLinkActions = document.getElementById('reset-link-actions');
     const resetEmailInput = document.getElementById('reset-email');
     const resetEmailErr = document.getElementById('reset-email-error');
     const resetStatusBox = document.getElementById('reset-status-box');
     const btnSendOtp = document.getElementById('btn-send-otp');
     const btnResendOtp = document.getElementById('btn-resend-otp');
+    const btnResetDoneLogin = document.getElementById('btn-reset-done-login');
+    const btnResendLink = document.getElementById('btn-resend-link');
 
     const triggerSendOtp = async () => {
       resetEmailErr.textContent = '';
@@ -435,10 +457,10 @@ export class UIManager {
       const email = resetEmailInput.value;
 
       btnSendOtp.disabled = true;
-      btnSendOtp.textContent = '⏳ Đang gửi...';
+      btnSendOtp.textContent = 'Đang gửi...';
       const res = await auth.requestPasswordReset(email);
       btnSendOtp.disabled = false;
-      btnSendOtp.textContent = '📧 Gửi mã về Email';
+      btnSendOtp.textContent = 'Gửi email khôi phục';
 
       if (!res.ok) {
         if (stepVerify.hidden) resetEmailErr.textContent = res.error;
@@ -451,6 +473,18 @@ export class UIManager {
       stepVerify.hidden = false;
       audioManager.playSFX('coin');
 
+      if (res.isFirebaseLink) {
+        if (resetOtpFields) resetOtpFields.hidden = true;
+        if (resetLinkActions) resetLinkActions.hidden = false;
+        resetStatusBox.innerHTML = `
+          ✅ Đã gửi <strong>email đặt lại mật khẩu</strong> tới <strong>${this.escapeHTML(res.email)}</strong>.<br />
+          Vui lòng mở Hộp thư đến (hoặc mục Thư rác/Spam), bấm vào đường link từ Firebase để đặt mật khẩu mới rồi quay lại đăng nhập!
+        `;
+        return;
+      }
+
+      if (resetOtpFields) resetOtpFields.hidden = false;
+      if (resetLinkActions) resetLinkActions.hidden = true;
       if (res.sentReal) {
         resetStatusBox.innerHTML = `
           ✅ Đã gửi <strong>mã xác nhận 6 số</strong> tới email <strong>${this.escapeHTML(res.email)}</strong>.<br />
@@ -475,6 +509,13 @@ export class UIManager {
     document.getElementById('btn-back-to-login').addEventListener('click', () => {
       this.switchAuthTab('login');
     });
+
+    if (btnResetDoneLogin) {
+      btnResetDoneLogin.addEventListener('click', () => this.switchAuthTab('login'));
+    }
+    if (btnResendLink) {
+      btnResendLink.addEventListener('click', triggerSendOtp);
+    }
 
     btnSendOtp.addEventListener('click', triggerSendOtp);
     btnResendOtp.addEventListener('click', triggerSendOtp);
@@ -1201,7 +1242,7 @@ export class UIManager {
       }
       pwForm.reset();
       audioManager.playSFX('powerup');
-      this.showToast({ type: 'success', title: 'Đổi mật khẩu thành công', message: 'Mật khẩu mới đã được mã hóa SHA-256.' });
+      this.showToast({ type: 'success', title: 'Đổi mật khẩu thành công', message: 'Mật khẩu mới của tài khoản đã được cập nhật an toàn.' });
     });
   }
 
@@ -1218,11 +1259,15 @@ export class UIManager {
     if (profile.isLoggedIn) {
       const unlockedWorlds = ['1-1', '1-2', '1-3'].filter((id) => storage.state.unlockedLevels.includes(id)).length;
       const joinedDate = profile.createdAt ? profile.createdAt.slice(0, 10) : '';
+      const activeUser = auth.getCurrentUser();
+      const pillLabel = activeUser && activeUser.isCloud
+        ? 'TÀI KHOẢN CLOUD ĐỒNG BỘ (FIREBASE)'
+        : 'TÀI KHOẢN ĐÃ XÁC THỰC (SHA-256)';
       banner.innerHTML = `
         <div>
-          <span class="account-pill logged-in">TÀI KHOẢN ĐÃ XÁC THỰC (SHA-256)</span>
+          <span class="account-pill logged-in">${pillLabel}</span>
           <h2 style="margin-top: 8px;">${profile.avatar} ${this.escapeHTML(profile.displayName)} <small style="color:var(--mario-yellow)">@${this.escapeHTML(profile.username)}</small></h2>
-          <p style="font-size:0.86rem; color:var(--text-secondary);">Ngày tạo: ${joinedDate} • Đã mở khóa: <strong>${unlockedWorlds} / 3 Thế giới</strong></p>
+          <p style="font-size:0.86rem; color:var(--text-secondary);">Ngày tạo: ${joinedDate} • Đã mở khóa: <strong>${unlockedWorlds} / 3 Thế giới</strong> • Tự động đồng bộ đa thiết bị</p>
         </div>
         <div class="account-banner-actions">
           <button type="button" id="btn-profile-switch" class="btn btn-outline btn-sm">🔄 Đổi tài khoản</button>
