@@ -47,16 +47,26 @@ export async function sendContactEmail({ name, email, subject, message }) {
     });
 
     const data = await res.json().catch(() => ({}));
+    const msgStr = typeof data.message === 'string' ? data.message : '';
+    const needsActivation = msgStr.toLowerCase().includes('activat');
+
+    if (needsActivation) {
+      return {
+        ok: true,
+        needsActivation: true
+      };
+    }
+
     if (!res.ok || data.success === 'false' || data.success === false) {
       return {
         ok: false,
-        error: data.message || 'Không gửi được email lúc này. Vui lòng thử lại sau ít phút.'
+        error: msgStr || 'Không gửi được email lúc này. Vui lòng thử lại sau ít phút.'
       };
     }
 
     return {
       ok: true,
-      needsActivation: typeof data.message === 'string' && data.message.toLowerCase().includes('activat')
+      needsActivation: false
     };
   } catch {
     return {
@@ -94,12 +104,18 @@ export async function sendReviewEmail({ playerName, username, userEmail = '', ra
     });
 
     const data = await res.json().catch(() => ({}));
+    const msgStr = typeof data.message === 'string' ? data.message : '';
+    const needsActivation = msgStr.toLowerCase().includes('activat');
+
+    if (needsActivation) {
+      return { ok: true, needsActivation: true };
+    }
     if (!res.ok || data.success === 'false' || data.success === false) {
-      return { ok: false, error: data.message || 'Không gửi được email đánh giá.' };
+      return { ok: false, error: msgStr || 'Không gửi được email đánh giá.' };
     }
     return {
       ok: true,
-      needsActivation: typeof data.message === 'string' && data.message.toLowerCase().includes('activat')
+      needsActivation: false
     };
   } catch {
     return { ok: false, error: 'Lỗi mạng khi gửi email đánh giá.' };

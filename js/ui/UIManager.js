@@ -286,7 +286,10 @@ export class UIManager {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (errEl) errEl.textContent = '';
+      if (errEl) {
+        errEl.style.color = '';
+        errEl.textContent = '';
+      }
 
       const name = (document.getElementById('contact-name')?.value || '').trim();
       const email = (document.getElementById('contact-email')?.value || '').trim();
@@ -317,14 +320,27 @@ export class UIManager {
         return;
       }
 
+      if (res.needsActivation) {
+        if (errEl) {
+          errEl.style.color = '#fbd000';
+          errEl.textContent = 'FormSubmit vừa gửi link kích hoạt tới Gmail phatt6873@gmail.com (kiểm tra cả mục Thư rác/Spam). Hãy bấm "Activate Form" 1 lần duy nhất rồi bấm Gửi lại!';
+        }
+        audioManager.playSFX('coin');
+        this.showToast({
+          type: 'info',
+          title: 'Cần kích hoạt FormSubmit (1 lần duy nhất)',
+          message: 'Mở Gmail phatt6873@gmail.com (kể cả mục Spam) bấm nút "Activate Form" là từ sau gửi thành công ngay.'
+        });
+        return;
+      }
+
+      if (errEl) errEl.style.color = '';
       form.reset();
       audioManager.playSFX('powerup');
       this.showToast({
         type: 'success',
         title: 'Đã gửi email thành công!',
-        message: res.needsActivation
-          ? 'Lần gửi đầu tiên: hãy mở Gmail phatt6873@gmail.com bấm "Activate Form" 1 lần duy nhất để nhận toàn bộ tin nhắn.'
-          : 'Tin nhắn của bạn đã được chuyển thẳng tới hộp thư phatt6873@gmail.com.'
+        message: 'Tin nhắn của bạn đã được chuyển thẳng tới hộp thư phatt6873@gmail.com.'
       });
     });
   }

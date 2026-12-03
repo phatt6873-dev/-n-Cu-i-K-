@@ -1315,13 +1315,23 @@
   border: none;
   background-color: transparent;
   border-bottom: 2px solid rgba(255, 255, 255, 0.54);
-  padding: 10px 4px 16px;
+  padding: 10px 6px 14px;
   margin-bottom: 28px;
   font-weight: 500;
   font-size: 16px;
-  font-style: italic;
+  font-style: normal;
+  font-variant-ligatures: none;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.4;
+}
+
+.contact-form input:-webkit-autofill,
+.contact-form input:-webkit-autofill:hover,
+.contact-form input:-webkit-autofill:focus,
+.contact-form textarea:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #2b0f3e inset;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 [data-theme="light"] .contact-form input,
