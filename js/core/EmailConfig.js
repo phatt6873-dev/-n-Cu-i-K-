@@ -8,9 +8,9 @@
 export const OWNER_EMAIL = 'phatt6873@gmail.com';
 
 export const EMAILJS_CONFIG = {
-  publicKey: '',
-  serviceId: '',
-  templateId: ''
+  publicKey: '2LEWusVCvQQ5WyWVo',
+  serviceId: 'service_12fl9gi',
+  templateId: 'template_u974dz9'
 };
 
 export function isEmailJSConfigured() {
@@ -115,6 +115,11 @@ export async function sendOtpEmail({ toEmail, toName, otpCode }) {
     return { ok: true, sentReal: false, demoCode: otpCode };
   }
 
+  const expiresTime = new Date(Date.now() + 5 * 60 * 1000).toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
   try {
     const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
@@ -126,7 +131,11 @@ export async function sendOtpEmail({ toEmail, toName, otpCode }) {
         template_params: {
           to_email: toEmail,
           to_name: toName,
-          otp_code: otpCode
+          otp_code: otpCode,
+          email: toEmail,
+          name: toName,
+          passcode: otpCode,
+          time: expiresTime
         }
       })
     });

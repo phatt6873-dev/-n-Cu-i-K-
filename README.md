@@ -33,6 +33,7 @@
 ```text
 mario-web-portal/
 ├── index.html
+├── firestore.rules
 ├── README.md
 ├── assets/
 │   ├── mario-sway.gif
@@ -52,6 +53,7 @@ mario-web-portal/
     │   ├── Auth.js
     │   ├── EmailConfig.js
     │   ├── EventBus.js
+    │   ├── FirebaseReviews.js
     │   └── Storage.js
     ├── game/
     │   ├── Engine.js
@@ -70,6 +72,7 @@ Vì dự án sử dụng JavaScript **ES6 Modules** (`type="module"`), hãy mở
 - **Cách 1 (Khuyên dùng — VS Code):** Mở thư mục `mario-web-portal` trong VS Code → nhấp chuột phải vào `index.html` → chọn **Open with Live Server**.
 - **Cách 2 (Node.js):** Chạy `npx serve .` trong thư mục `mario-web-portal` rồi mở đường dẫn hiển thị trên trình duyệt.
 
-## 4. Kích hoạt Gửi Email Thật
+## 4. Kích hoạt Gửi Email Thật & Đồng bộ Đánh giá Cloud (Firebase Firestore)
 - **Trang Liên hệ & Trang Đánh giá:** Cả 2 mục đều tự động gửi email thật về `phatt6873@gmail.com` qua FormSubmit AJAX. Lần đầu có người gửi tin nhắn hoặc đánh giá, mở hộp thư `phatt6873@gmail.com` và bấm **Activate Form** (chỉ 1 lần duy nhất).
-- **Mã OTP Quên mật khẩu:** Mở `js/core/EmailConfig.js` và dán `publicKey`, `serviceId`, `templateId` lấy miễn phí từ [emailjs.com](https://www.emailjs.com/) để gửi mã xác nhận 6 số về đúng email của từng người dùng (nếu chưa dán, web tự dùng chế độ hộp thư demo để chấm bài offline thuận tiện).
+- **Mã OTP Quên mật khẩu:** Đã tích hợp EmailJS trong `js/core/EmailConfig.js` để gửi mã xác nhận 6 số về đúng email của từng người dùng.
+- **Đồng bộ Đánh giá chung mọi người chơi (Firebase Firestore miễn phí):** Mở `js/core/FirebaseReviews.js` và dán thông tin `FIREBASE_CONFIG` từ Firebase Console, đồng thời dán nội dung file `firestore.rules` vào mục **Firestore Database → Rules** để bảo vệ dữ liệu. Khi chưa cấu hình Firebase, trang `#reviews` tự động chạy an toàn ở chế độ cục bộ (`localStorage`).

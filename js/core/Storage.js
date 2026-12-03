@@ -7,6 +7,7 @@
 
 import { eventBus, EVENTS } from './EventBus.js';
 import { auth } from './Auth.js';
+import { initCloudReviews, saveCloudReview, deleteCloudReview } from './FirebaseReviews.js';
 
 const VAULT_PREFIX = 'mario_portal_vault_v2_';
 const LEADERBOARD_KEY = 'mario_portal_leaderboard_v2';
@@ -160,6 +161,13 @@ export class StorageManager {
       localStorage.setItem('mario_portal_endgam_theme_v1', '1');
     }
 
+    // Đồng bộ Realtime đánh giá từ Firebase Firestore (nếu đã dán firebaseConfig)
+    initCloudReviews((cloudList) => {
+      this.reviews = cloudList;
+      this.saveReviews();
+      eventBus.emit(EVENTS.REVIEWS_UPDATED, this.reviews);
+    });
+
     // Khi đăng nhập / đăng xuất / đăng ký mới -> nạp đúng kho dữ liệu riêng của tài khoản đó
     eventBus.on(EVENTS.AUTH_CHANGED, () => {
       this.state = this.loadCurrentVault();
@@ -211,7 +219,7 @@ export class StorageManager {
     const clearedCount = this.state.stats.levelsCleared || 0;
     const badgeText = clearedCount > 0 ? `Đã vượt ${clearedCount} màn` : 'Người chơi Mario Pixel';
     const record = {
-      id: `rev_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      id: `rev_${user.id}`,
       userId: user.id,
       username: user.username,
       playerName: user.displayName,
@@ -219,18 +227,21 @@ export class StorageManager {
       badge: badgeText,
       rating: cleanRating,
       comment: cleanComment,
-      date: new Date().toISOString().slice(0, 10)
+      date: new Date().toISOString().slice(0, 10),
+      createdAtMs: Date.now()
     };
 
     const existingIdx = this.reviews.findIndex((r) => r.userId === user.id);
     if (existingIdx >= 0) {
-      this.reviews[existingIdx] = { ...record, id: this.reviews[existingIdx].id };
+      record.id = this.reviews[existingIdx].id;
+      this.reviews[existingIdx] = record;
     } else {
       this.reviews.unshift(record);
     }
 
     this.saveReviews();
     eventBus.emit(EVENTS.REVIEWS_UPDATED, this.reviews);
+    saveCloudReview(record);
     return { ok: true, review: record };
   }
 
@@ -246,6 +257,7 @@ export class StorageManager {
     if (this.reviews.length !== before) {
       this.saveReviews();
       eventBus.emit(EVENTS.REVIEWS_UPDATED, this.reviews);
+      deleteCloudReview(reviewId);
       return true;
     }
     return false;

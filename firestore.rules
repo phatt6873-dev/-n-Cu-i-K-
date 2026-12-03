@@ -1,0 +1,157 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: MARIO PIXEL (Static Web Game Portal on GitHub Pages)
+// Auth Model: Local client-side accounts (Firebase Auth is not currently enabled).
+//             No user PII (email, password hash, salt) is stored in Firestore.
+//
+// Collection: reviews
+// Document ID: reviewId (string, 1..100 chars; e.g., "rev_usr_<timestamp>_<rand>")
+// Fields (all required, strict schema — no extraneous fields allowed):
+//   - userId:      string (required, 1..64 chars, IMMUTABLE on update) - Client-side account ID
+//   - username:    string (required, 1..30 chars) - Public handle derived on client
+//   - playerName:  string (required, 2..40 chars) - Public display name
+//   - avatar:      string (required, 1..8 chars)  - Public emoji avatar
+//   - badge:       string (required, 1..40 chars) - Gameplay achievement badge text
+//   - rating:      int    (required, 1..5)        - Star rating (integer 1 to 5)
+//   - comment:     string (required, 5..300 chars)- Public player review text
+//   - date:        string (required, 8..12 chars) - Formatted date string (YYYY-MM-DD)
+//   - createdAtMs: number (required, > 0)         - Epoch ms timestamp used for ordering
+//
+// Queries supported:
+//   - collection('reviews'), orderBy('createdAtMs', 'desc'), limit(100)
+//
+// All other paths and subcollections are denied by default.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource by userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field matches authenticated user on create (for future Auth upgrade)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        (isAuthenticated() && request.resource.data.uid == request.auth.uid);
+    }
+
+    // Verify uid field is not modified on update (for future Auth upgrade)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate that all required fields exist on the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains ONLY allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and bounded character length (prevents 1MB DoS payloads)
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate that a numeric field is strictly positive
+    function isPositive(field) {
+      return request.resource.data[field] is number &&
+        request.resource.data[field] > 0;
+    }
+
+    // Validate that specified immutable fields were not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidReview(data) {
+      let allowedFields = [
+        'userId',
+        'username',
+        'playerName',
+        'avatar',
+        'badge',
+        'rating',
+        'comment',
+        'date',
+        'createdAtMs'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        validStringLength('userId', 1, 64) &&
+        validStringLength('username', 1, 30) &&
+        validStringLength('playerName', 2, 40) &&
+        validStringLength('avatar', 1, 8) &&
+        validStringLength('badge', 1, 40) &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        validStringLength('comment', 5, 300) &&
+        validStringLength('date', 8, 12) &&
+        isPositive('createdAtMs');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /reviews/{reviewId} {
+      // Public read: required so all portal visitors can view player reviews.
+      // Safe because /reviews stores only public review fields and zero PII.
+      allow read: if true;
+
+      // Create: enforce strict schema, data types, and field size limits.
+      allow create: if reviewId.size() >= 1 &&
+        reviewId.size() <= 100 &&
+        isValidReview(request.resource.data);
+
+      // Update: re-enforce full schema validator (prevents Update Bypass)
+      // and lock userId immutable so a review cannot be hijacked to another userId.
+      // Note: Because Firebase Auth is not enabled yet, any client knowing an
+      // existing reviewId and its userId can still submit schema-valid updates.
+      // Enable Firebase Auth (e.g., Anonymous or Email/Password) to enforce
+      // cryptographic ownership: isOwner(resource.data.userId).
+      allow update: if reviewId.size() >= 1 &&
+        reviewId.size() <= 100 &&
+        isValidReview(request.resource.data) &&
+        areImmutableFieldsUnchanged(['userId']) &&
+        request.resource.data.userId == resource.data.userId;
+
+      // Delete: blocked by default for security hygiene.
+      // Without Firebase Auth, allowing unauthenticated deletes would let any
+      // visitor wipe every player's review in the database.
+      // To enable owner-only deletion later, enable Firebase Auth, store
+      // request.auth.uid in userId, and update this rule to:
+      //   allow delete: if isOwner(resource.data.userId);
+      allow delete: if false;
+    }
+
+    // Default deny: block all access to any other collection or subcollection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
