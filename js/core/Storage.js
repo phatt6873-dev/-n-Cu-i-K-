@@ -795,6 +795,7 @@ export class StorageManager {
             this.saveLeaderboard();
           }
           this.state = this.loadCurrentVault();
+          this.save();
           eventBus.emit(EVENTS.PROFILE_UPDATED, this.getProfile());
           eventBus.emit(EVENTS.SETTINGS_UPDATED, this.getSettings());
           eventBus.emit(EVENTS.CUSTOM_LEVELS_UPDATED, this.state.customLevels);

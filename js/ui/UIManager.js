@@ -8,6 +8,7 @@
 import { eventBus, EVENTS } from '../core/EventBus.js';
 import { auth } from '../core/Auth.js';
 import { sendContactEmail, sendReviewEmail } from '../core/EmailConfig.js';
+import { isFirebaseConfigured } from '../core/FirebaseReviews.js';
 import {
   storage,
   AVATARS,
@@ -458,9 +459,13 @@ export class UIManager {
 
       btnSendOtp.disabled = true;
       btnSendOtp.textContent = 'Đang gửi...';
+      if (btnResendOtp) btnResendOtp.disabled = true;
+      if (btnResendLink) btnResendLink.disabled = true;
       const res = await auth.requestPasswordReset(email);
       btnSendOtp.disabled = false;
       btnSendOtp.textContent = 'Gửi email khôi phục';
+      if (btnResendOtp) btnResendOtp.disabled = false;
+      if (btnResendLink) btnResendLink.disabled = false;
 
       if (!res.ok) {
         if (stepVerify.hidden) resetEmailErr.textContent = res.error;
@@ -1043,7 +1048,16 @@ export class UIManager {
     document.getElementById('home-stat-coins').textContent = String(stats.totalCoins);
     document.getElementById('home-stat-enemies').textContent = String(stats.totalEnemies);
     document.getElementById('home-stat-achievements').textContent = `${unlockedCount}/${totalAch}`;
-    document.getElementById('home-stat-users').textContent = String(auth.getUserCount());
+    const usersPill = document.getElementById('home-stat-users-pill');
+    if (isFirebaseConfigured()) {
+      if (usersPill) {
+        usersPill.innerHTML = profile.isLoggedIn
+          ? 'Đồng bộ: <strong id="home-stat-users">Firebase Cloud</strong>'
+          : 'Chế độ: <strong id="home-stat-users">Cloud sẵn sàng</strong>';
+      }
+    } else {
+      document.getElementById('home-stat-users').textContent = String(auth.getUserCount());
+    }
 
     // Cập nhật Vòng tròn Tiến độ & Danh sách Nhiệm vụ trên Trang chủ
     const ringEl = document.getElementById('home-ring-progress');
@@ -1486,7 +1500,7 @@ export class UIManager {
     });
 
     document.getElementById('btn-reset-all-data').addEventListener('click', () => {
-      if (window.confirm('Đặt lại toàn bộ tiến độ, thành tựu và màn tự tạo của tài khoản hiện tại?')) {
+      if (window.confirm('Đặt lại toàn bộ tiến độ và thành tựu của tài khoản hiện tại?')) {
         storage.resetCurrentVault();
         this.showToast({ type: 'info', title: 'Đã đặt lại tiến độ', message: 'Kho tiến độ của tài khoản đã về mặc định.' });
       }

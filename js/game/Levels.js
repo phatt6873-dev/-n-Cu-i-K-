@@ -419,7 +419,7 @@ export function validateLevelGrid(grid) {
     }
   }
 
-  if (spawnCount === 0) errors.push('Thiếu Điểm xuất phát (P) cho nhân vật.');
+  if (spawnCount === 0) errors.push('Thiếu Điểm xuất phát (@) cho nhân vật.');
   if (flagCount === 0) errors.push('Thiếu Cột cờ về đích (F).');
 
   return { valid: errors.length === 0, errors, spawnCount, flagCount };

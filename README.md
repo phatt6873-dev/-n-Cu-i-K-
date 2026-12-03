@@ -1,9 +1,12 @@
 # MARIO PIXEL — Gaming Web Portal
 
-> **Bài Tập Cuối Kỳ Môn Lập Trình Web**  
+> **Tiểu Luận Môn Lập Trình Web**  
 > **Sinh viên thực hiện:** Trần Thanh Phát  
 > **MSSV:** 241A010063  
-> **Trường:** Trường Đại học Văn Hiến  
+> **Lớp học phần:** 261INT440707  
+> **Giảng viên hướng dẫn:** TS. Nguyễn Quang Tấn  
+> **Trường:** Trường Đại học Văn Hiến (VHU)  
+> **Website triển khai:** https://thanhphat241a010063.site/  
 > **Email:** phatt6873@gmail.com  
 > **Điện thoại:** 0789431903
 
@@ -22,8 +25,8 @@
 - **Trang Thành tựu (`#achievements`):** Theo dõi vòng tròn tiến độ hoàn thành, thanh mở khóa 3 Thế giới và hệ thống 6 huy hiệu thành tựu tự động mở khóa.
 - **Trang Đánh giá (`#reviews`):** Cho phép người chơi đã đăng nhập chấm 1–5 sao, viết nhận xét và tự quản lý đánh giá của mình.
 - **Tài khoản & Hồ sơ (`#profile`):**
-  - Đăng ký / Đăng nhập gọn nhẹ bằng Email & Mật khẩu (mã hóa SHA-256 + Salt bằng Web Crypto API).
-  - Quên mật khẩu hỗ trợ gửi mã OTP 6 số về email người dùng (tích hợp EmailJS trong `js/core/EmailConfig.js`, có chế độ hộp thư demo khi chạy offline).
+  - Đăng ký / Đăng nhập gọn nhẹ bằng Email & Mật khẩu qua **Firebase Authentication** đồng bộ đa thiết bị (tự động dự phòng bằng `localStorage` mã hóa SHA-256 + Salt với Web Crypto API khi không cấu hình Firebase).
+  - Quên mật khẩu hỗ trợ gửi **link đặt lại mật khẩu qua Firebase Authentication** ở chế độ Cloud, và hỗ trợ gửi **mã OTP 6 số qua EmailJS** (`js/core/EmailConfig.js`) ở chế độ dự phòng cục bộ.
   - Thống kê Trò chơi, tùy chỉnh Avatar, Nhân vật, Đổi mật khẩu và sao lưu/khôi phục JSON.
 - **Trang Liên hệ (`#contact`):** Thông tin sinh viên thực hiện và biểu mẫu liên hệ gửi trực tiếp về Gmail `phatt6873@gmail.com` qua FormSubmit AJAX.
 
@@ -36,6 +39,7 @@ mario-web-portal/
 ├── firestore.rules
 ├── README.md
 ├── assets/
+│   ├── author-phat.jpg
 │   ├── mario-sway.gif
 │   ├── hero-mario-bg1.jpg
 │   ├── promo-mario-bg.jpg
@@ -72,7 +76,7 @@ Vì dự án sử dụng JavaScript **ES6 Modules** (`type="module"`), hãy mở
 - **Cách 1 (Khuyên dùng — VS Code):** Mở thư mục `mario-web-portal` trong VS Code → nhấp chuột phải vào `index.html` → chọn **Open with Live Server**.
 - **Cách 2 (Node.js):** Chạy `npx serve .` trong thư mục `mario-web-portal` rồi mở đường dẫn hiển thị trên trình duyệt.
 
-## 4. Kích hoạt Gửi Email Thật & Đồng bộ Đánh giá Cloud (Firebase Firestore)
-- **Trang Liên hệ & Trang Đánh giá:** Cả 2 mục đều tự động gửi email thật về `phatt6873@gmail.com` qua FormSubmit AJAX. Lần đầu có người gửi tin nhắn hoặc đánh giá, mở hộp thư `phatt6873@gmail.com` và bấm **Activate Form** (chỉ 1 lần duy nhất).
-- **Mã OTP Quên mật khẩu:** Đã tích hợp EmailJS trong `js/core/EmailConfig.js` để gửi mã xác nhận 6 số về đúng email của từng người dùng.
-- **Đồng bộ Đánh giá chung mọi người chơi (Firebase Firestore miễn phí):** Mở `js/core/FirebaseReviews.js` và dán thông tin `FIREBASE_CONFIG` từ Firebase Console, đồng thời dán nội dung file `firestore.rules` vào mục **Firestore Database → Rules** để bảo vệ dữ liệu. Khi chưa cấu hình Firebase, trang `#reviews` tự động chạy an toàn ở chế độ cục bộ (`localStorage`).
+## 4. Tích hợp Dịch vụ Đám mây & Email
+- **Firebase Authentication & Cloud Firestore (`js/core/FirebaseReviews.js`, `firestore.rules`):** Đã cấu hình sẵn dự án `mario-pixel-portal` để đồng bộ tài khoản, tiến độ màn chơi, 6 thành tựu (`/users/{uid}`) và đánh giá thời gian thực (`/reviews/{reviewId}`). Khi chưa cấu hình Firebase hoặc mất mạng, hệ thống tự động dự phòng bằng `localStorage`.
+- **Trang Liên hệ & Trang Đánh giá (`js/core/EmailConfig.js`):** Tự động gửi email thông báo về `phatt6873@gmail.com` qua FormSubmit AJAX.
+- **EmailJS OTP dự phòng (`js/core/EmailConfig.js`):** Đã tích hợp sẵn cấu hình EmailJS phục vụ gửi mã OTP 6 số khi vận hành ở chế độ xác thực cục bộ.
