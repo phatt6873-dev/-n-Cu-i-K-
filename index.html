@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="MARIO PIXEL — Web Game Portal theo mẫu EndGam Gaming Template. Bài Tập Cuối Kỳ Môn Lập Trình Web bởi Trần Thanh Phát (241A010063 — Trường Đại học Văn Hiến)." />
+  <title>MARIO PIXEL — Gaming Web Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/game.css" />
+</head>
+<body>
+  <a href="#app-main" class="skip-link">Bỏ qua điều hướng đến nội dung chính</a>
+
+  <!-- ==================== ENDGAM FLOATING HEADER WITH HOVER SUB-MENUS ==================== -->
+  <header class="app-header" role="banner">
+    <div class="header-warp">
+      <div class="header-social">
+        <span class="follow-label">Liên hệ:</span>
+        <a href="mailto:phatt6873@gmail.com">phatt6873@gmail.com</a>
+        <a href="tel:0789431903">0789431903</a>
+        <a href="#contact">ĐH Văn Hiến</a>
+      </div>
+
+      <div class="header-bar-warp">
+        <div class="header-left">
+          <button
+            type="button"
+            id="btn-mobile-menu"
+            class="icon-btn mobile-menu-btn"
+            aria-label="Mở menu điều hướng"
+            aria-expanded="false"
+            aria-controls="main-nav"
+          >
+            ☰
+          </button>
+
+          <a href="#home" class="brand" aria-label="Trang chủ Mario Pixel">
+            <img src="./assets/mario-sway.gif" alt="Nhân vật Mario Pixel lắc lư" class="brand-mario-gif" width="38" height="38" />
+            <span class="brand-text">
+              <strong><span>MARIO</span>PIXEL</strong>
+              <small>GAMING PORTAL</small>
+            </span>
+          </a>
+        </div>
+
+        <!-- Menu ngang chuẩn EndGam có Hover Dropdown chọn đến từng phần trong web -->
+        <nav id="main-nav" class="main-nav" aria-label="Điều hướng chính">
+          <ul class="main-menu">
+            <li>
+              <a href="#home" class="nav-link active" data-route="home">Trang chủ</a>
+              <ul class="sub-menu">
+                <li><a href="#home">Đầu trang</a></li>
+                <li><a href="#section-about-game">Giới thiệu trò chơi</a></li>
+                <li><a href="#section-promo">Bắt đầu hành trình</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#games" class="nav-link" data-route="games">Game</a>
+              <ul class="sub-menu">
+                <li><a href="#games">Chọn màn chơi</a></li>
+                <li><a href="#section-genre">Phân loại trò chơi</a></li>
+                <li><a href="#play">Vào chơi ngay (World 1-1)</a></li>
+                <li><button type="button" data-play-level="speed-1">Thử thách Speedrun 90s</button></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#achievements" class="nav-link" data-route="achievements">Thành tựu</a>
+              <ul class="sub-menu">
+                <li><a href="#achievements">Tiến độ chinh phục</a></li>
+                <li><a href="#section-achievements-list">Danh sách 6 huy hiệu</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#reviews" class="nav-link" data-route="reviews">Đánh giá</a>
+              <ul class="sub-menu">
+                <li><a href="#reviews">Xem đánh giá người chơi</a></li>
+                <li><a href="#reviews">Viết đánh giá mới</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#profile" class="nav-link" data-route="profile">Hồ sơ</a>
+              <ul class="sub-menu">
+                <li><a href="#profile">Tài khoản &amp; Nhân vật</a></li>
+                <li><a href="#section-profile-stats">Thống kê Trò chơi</a></li>
+                <li><a href="#achievements">Thành tựu của tôi</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="#contact" class="nav-link" data-route="contact">Liên hệ</a>
+              <ul class="sub-menu">
+                <li><a href="#contact">Gửi tin nhắn trực tiếp</a></li>
+                <li><a href="#contact">Thông tin sinh viên</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Cụm Tài khoản & Cài đặt bên phải (đã bỏ nút chuyển Sáng/Tối) -->
+        <div class="header-actions">
+          <button type="button" id="btn-open-auth" class="user-auth-btn">
+            Đăng nhập <span>/</span> Đăng ký
+          </button>
+
+          <a href="#profile" id="header-player-badge" class="player-badge" title="Hồ sơ tài khoản" hidden>
+            <span id="header-player-avatar" class="badge-avatar" aria-hidden="true">🔴</span>
+            <span id="header-player-name" class="badge-name">Player</span>
+          </a>
+
+          <button
+            type="button"
+            id="btn-header-logout"
+            class="icon-btn icon-subtle"
+            title="Đăng xuất tài khoản"
+            aria-label="Đăng xuất tài khoản"
+            hidden
+          >
+            🚪
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-settings"
+            class="icon-btn icon-subtle"
+            aria-label="Mở cài đặt hệ thống"
+            title="Cài đặt âm thanh, phím tắt & sao lưu"
+          >
+            ⚙️
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPA CONTAINER ==================== -->
+  <main id="app-main" class="app-main" tabindex="-1">
+
+    <!-- ==================== VIEW 1: TRANG CHỦ (#home) ==================== -->
+    <section id="view-home" class="spa-view" aria-labelledby="home-title">
+
+      <!-- 1. ENDGAM FULL-SCREEN HERO SECTION (NỔI BẬT PHONG CÁCH PIXEL ARCADE) -->
+      <div class="hero-section">
+        <div class="hero-slide hero-slide-1 active">
+          <div class="container">
+            <div class="hero-center-content">
+              <div class="hero-mascot-emblem" aria-hidden="true">
+                <img src="./assets/mario-sway.gif" alt="" width="72" height="72" />
+              </div>
+              <h1 id="home-title" class="hero-title-tight"><span>MARIO</span><span class="hero-gold">PIXEL!</span></h1>
+              <p>Chinh phục Vương quốc Nấm qua 3 thế giới</p>
+              <div class="hero-cta-row">
+                <button type="button" id="btn-hero-play" class="site-btn">
+                  Chơi Ngay <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+                </button>
+                <button type="button" id="btn-hero-auth" class="site-btn site-btn-dark">
+                  Tạo Tài Khoản <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ENDGAM 3-COLUMN INTRO SECTION (#0c062e) -->
+      <section class="intro-section" id="section-about-game" aria-label="Giới thiệu trò chơi">
+        <div class="container">
+          <div class="intro-grid-3">
+            <article class="text-box">
+              <div class="top-meta">World 1-1 → 1-3 &nbsp;/&nbsp; <span>Cốt truyện</span></div>
+              <h3>3 Thế giới Kinh điển</h3>
+              <p>
+                Hành trình băng qua Đồng cỏ Nấm (1-1), khám phá Hang ngầm Bí ẩn (1-2) với phòng kho báu xu
+                và chinh phục Lâu đài Dung nham (1-3) cùng nhạc nền 8-bit riêng cho từng thế giới.
+              </p>
+              <a href="#games" class="read-more">
+                Chọn màn chơi <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+              </a>
+            </article>
+
+            <article class="text-box">
+              <div class="top-meta">NES Physics &nbsp;/&nbsp; <span>Vật lý 8-Bit</span></div>
+              <h3>Vật lý chuẩn Super Mario</h3>
+              <p>
+                Chạy đà nhảy cao, trượt phanh tạo bụi, ngồi xuống ở dạng Lớn. Húc khối ? / Gạch hất văng quái phía trên,
+                combo dẫm quái đạt 1UP, 100 Xu = +1 mạng và tuột cột cờ bắn pháo hoa.
+              </p>
+              <a href="#play" class="read-more">
+                Trải nghiệm ngay <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+              </a>
+            </article>
+
+            <article class="text-box">
+              <div class="top-meta">Power-Ups &nbsp;/&nbsp; <span>Vật phẩm &amp; Quái</span></div>
+              <h3>Nấm Lớn, Hoa Lửa &amp; Sao</h3>
+              <p>
+                Thu thập Nấm lớn để phá gạch, Hoa lửa bắn cầu lửa nảy hạ gục Goomba từ xa,
+                Sao bất tử miễn sát thương 9.5 giây và đá mai Rùa Koopa tông hạ cả hàng quái vật!
+              </p>
+              <a href="#achievements" class="read-more">
+                Xem thành tựu <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ENDGAM PROMO BANNER SECTION -->
+      <section class="intro-video-section" id="section-promo" aria-label="Bắt đầu chơi Mario Pixel">
+        <button type="button" id="btn-promo-play" class="video-play-btn" aria-label="Chơi ngay World 1-1">
+          <img src="./assets/icons/solid-right-arrow.png" alt="" aria-hidden="true" />
+        </button>
+        <div class="container">
+          <div class="video-text">
+            <h2>Bắt đầu hành trình Mario Pixel</h2>
+            <p>Chơi mượt 60 FPS trực tiếp trên trình duyệt với bàn phím tùy chỉnh &amp; tay cầm cảm ứng — bấm Play để vào thẳng World 1-1!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ENDGAM CTA SECTION -->
+      <section class="newsletter-section" id="section-cta" aria-label="Đăng ký tài khoản Mario Pixel">
+        <div class="container">
+          <h2>Tạo tài khoản lưu tiến độ ngay!</h2>
+          <form id="quick-register-form" class="newsletter-form" novalidate>
+            <input type="email" id="quick-register-username" placeholder="Nhập email của bạn..." maxlength="60" />
+            <button type="submit" id="btn-cta-register" class="site-btn">
+              Tạo Tài Khoản <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+            </button>
+          </form>
+          <div class="newsletter-sub-action">
+            <button type="button" id="btn-cta-play" class="read-more">
+              Hoặc vào chọn màn chơi ngay <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW RIÊNG: ĐÁNH GIÁ NGƯỜI CHƠI (#reviews) ==================== -->
+    <section id="view-reviews" class="spa-view" aria-labelledby="reviews-page-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="reviews-page-heading">Đánh Giá Từ Người Chơi</h1>
+          <p>Chia sẻ cảm nhận và xếp hạng sao của bạn sau khi trải nghiệm MARIO PIXEL.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <span>Đánh giá</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="featured-section" id="section-reviews" aria-labelledby="reviews-heading">
+        <div class="featured-bg">
+          <div class="featured-review-composer">
+            <div class="reviews-summary-bar">
+              <div>
+                <strong id="reviews-avg-score" class="avg-score-num">0.0</strong>
+                <span class="avg-score-max">/ 5</span>
+              </div>
+              <div>
+                <div id="reviews-avg-stars" class="star-row" aria-hidden="true">☆☆☆☆☆</div>
+              </div>
+            </div>
+
+            <div id="review-guest-prompt" class="review-guest-box">
+              <p>Đăng nhập hoặc tạo tài khoản để viết đánh giá cho <strong>MARIO PIXEL</strong>!</p>
+              <button type="button" id="btn-review-login" class="btn btn-primary btn-sm">Đăng nhập để Đánh giá</button>
+            </div>
+
+            <form id="review-form" class="review-form" novalidate hidden>
+              <div class="form-field">
+                <span class="field-label" style="color:#ffffff;">Chọn số sao của bạn</span>
+                <div id="review-star-picker" class="star-picker" role="radiogroup" aria-label="Đánh giá từ 1 đến 5 sao">
+                  <button type="button" class="star-pick-btn active" data-star="1" aria-label="1 sao">★</button>
+                  <button type="button" class="star-pick-btn active" data-star="2" aria-label="2 sao">★</button>
+                  <button type="button" class="star-pick-btn active" data-star="3" aria-label="3 sao">★</button>
+                  <button type="button" class="star-pick-btn active" data-star="4" aria-label="4 sao">★</button>
+                  <button type="button" class="star-pick-btn active" data-star="5" aria-label="5 sao">★</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="review-comment" style="color:#ffffff;">Nhận xét của bạn (5–300 ký tự)</label>
+                <textarea id="review-comment" class="retro-input review-textarea" rows="3" maxlength="300" placeholder="Chia sẻ cảm nhận của bạn sau khi chơi Mario Pixel..." required></textarea>
+              </div>
+              <span id="review-error" class="field-error" role="alert"></span>
+              <button type="submit" class="btn btn-success btn-full">✍️ Đăng Đánh Giá</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="featured-box">
+          <div class="top-meta">Cộng đồng Mario Pixel &nbsp;/&nbsp; <span>Đánh giá</span></div>
+          <h3 id="reviews-heading" style="margin-bottom:26px;">Đánh Giá Từ Người Chơi</h3>
+          <div id="reviews-list" class="reviews-list-col" aria-live="polite"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: TRANG GAME — CHỌN MÀN CHƠI & PHÂN LOẠI (#games) ==================== -->
+    <section id="view-games" class="spa-view" aria-labelledby="games-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="games-heading">Game — Chọn Màn Chơi</h1>
+          <p>Khám phá các thế giới Mario Pixel kèm bản đồ thật trực tiếp từ game và thông tin phân loại thể loại chuẩn.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <span>Game</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="blog-section" id="section-catalog" aria-labelledby="catalog-heading">
+        <div class="container">
+          <div class="catalog-sidebar-grid">
+            <!-- Cột Trái: Danh mục Màn chơi với ảnh Map thật từ game -->
+            <div>
+              <div class="section-title">
+                <h2 id="catalog-heading">Danh sách Màn Chơi</h2>
+              </div>
+
+              <div id="game-category-tabs" class="blog-filter" role="tablist" aria-label="Phân loại chế độ chơi">
+                <button type="button" class="cat-tab active" data-category="all" role="tab" aria-selected="true">Tất cả</button>
+                <button type="button" class="cat-tab" data-category="platformer" role="tab" aria-selected="false">Đi cảnh (Platformer)</button>
+                <button type="button" class="cat-tab" data-category="speedrun" role="tab" aria-selected="false">Đua tốc độ (Speedrun)</button>
+              </div>
+
+              <div id="home-catalog-grid" class="level-grid" role="list">
+                <!-- Render động bởi UIManager với Canvas 2D map thật -->
+              </div>
+            </div>
+
+            <!-- Cột Phải: Phân loại Trò chơi + Đội hình Nhân vật (trong mục Game) -->
+            <aside class="eg-sidebar" aria-label="Phân loại game và nhân vật">
+              <div class="widget-item" id="section-genre">
+                <div class="categories-widget">
+                  <h4 class="widget-title">Phân loại Trò chơi</h4>
+                  <ul>
+                    <li>
+                      <span class="genre-spec-label">Thể loại chính</span>
+                      <strong>Platformer 2D (Đi cảnh cuộn ngang)</strong>
+                    </li>
+                    <li>
+                      <span class="genre-spec-label">Thể loại phụ</span>
+                      <strong>Hành động – Phiêu lưu • Retro 8-Bit</strong>
+                    </li>
+                    <li>
+                      <span class="genre-spec-label">Góc nhìn &amp; Đồ họa</span>
+                      <strong>2D Side-Scrolling • Pixel Art</strong>
+                    </li>
+                    <li>
+                      <span class="genre-spec-label">Chế độ &amp; Độ tuổi</span>
+                      <strong>Chơi đơn (1P) • Mọi lứa tuổi (E)</strong>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="widget-item">
+                <h4 class="widget-title">Đội hình Nhân vật</h4>
+                <div id="games-roster-list" class="trending-widget">
+                  <button type="button" class="tw-item roster-pick-card" data-select-char="mario">
+                    <div class="char-portrait-box char-mario">
+                      <canvas class="char-portrait-canvas" data-char-portrait="mario" width="48" height="48" aria-label="Mario"></canvas>
+                    </div>
+                    <div class="tw-text">
+                      <div class="tw-meta">Tốc độ 75 / <span>Nhảy 75</span></div>
+                      <h5>Mario — Cân bằng</h5>
+                      <p>Linh hoạt, dễ làm chủ mọi màn chơi.</p>
+                    </div>
+                  </button>
+                  <button type="button" class="tw-item roster-pick-card" data-select-char="luigi">
+                    <div class="char-portrait-box char-luigi">
+                      <canvas class="char-portrait-canvas" data-char-portrait="luigi" width="48" height="48" aria-label="Luigi"></canvas>
+                    </div>
+                    <div class="tw-text">
+                      <div class="tw-meta">Tốc độ 70 / <span>Nhảy 95 (+12%)</span></div>
+                      <h5>Luigi — Nhảy cao</h5>
+                      <p>Vượt hố sâu và khối cao cực dễ.</p>
+                    </div>
+                  </button>
+                  <button type="button" class="tw-item roster-pick-card" data-select-char="toad">
+                    <div class="char-portrait-box char-toad">
+                      <canvas class="char-portrait-canvas" data-char-portrait="toad" width="48" height="48" aria-label="Toad"></canvas>
+                    </div>
+                    <div class="tw-text">
+                      <div class="tw-meta">Tốc độ 96 (+18%) / <span>Nhảy 68</span></div>
+                      <h5>Toad — Siêu tốc</h5>
+                      <p>Tối ưu phá kỷ lục Speedrun 90 giây.</p>
+                    </div>
+                  </button>
+                </div>
+                <p style="margin-top:12px; font-size:0.84rem; color:var(--text-muted);">Nhấp trực tiếp vào nhân vật để chọn và vào game ngay!</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 3: MÀN HÌNH CHƠI GAME (#play) ==================== -->
+    <section id="view-play" class="spa-view" aria-labelledby="play-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="play-heading">Chơi Game — Mario Pixel</h1>
+          <p>Điều khiển Mario vượt chướng ngại vật, thu thập vật phẩm và chinh phục cột cờ trong thời gian nhanh nhất.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <a href="#games">Game</a> / <span>Đang chơi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview-wrap">
+        <div class="container">
+          <div class="game-toolbar pixel-card">
+            <div class="game-toolbar-left">
+              <button type="button" id="btn-open-game-menu" class="btn btn-primary btn-sm">☰ Menu Game</button>
+              <label for="play-level-select" class="sr-only">Chọn màn chơi</label>
+              <select id="play-level-select" class="retro-select" aria-label="Chọn màn chơi"></select>
+              <button type="button" id="btn-play-char-badge" class="play-char-btn" title="Nhấp để đổi nhân vật">
+                <canvas id="play-char-canvas" width="26" height="26" aria-hidden="true"></canvas>
+                <span id="play-character-chip">Mario • Cân bằng</span>
+              </button>
+            </div>
+
+            <div class="game-toolbar-right">
+              <button type="button" id="btn-game-mute" class="btn btn-outline btn-sm" aria-pressed="false">🔊 Âm thanh</button>
+              <button type="button" id="btn-pause-game" class="btn btn-outline btn-sm">⏸ Tạm dừng</button>
+              <button type="button" id="btn-restart-game" class="btn btn-outline btn-sm">🔄 Chơi lại</button>
+              <button type="button" id="btn-fullscreen" class="btn btn-secondary btn-sm">⛶ Toàn màn hình</button>
+            </div>
+          </div>
+
+          <div id="game-stage-wrapper" class="game-stage-wrapper">
+            <div id="game-hud" class="game-hud" aria-live="off">
+              <div class="hud-item">
+                <span class="hud-label" id="hud-player-label">MARIO</span>
+                <span class="hud-value" id="hud-score">000000</span>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">XU</span>
+                <span class="hud-value">🪙 <span id="hud-coins">00</span></span>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">WORLD</span>
+                <span class="hud-value" id="hud-world">1-1</span>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">TIME</span>
+                <span class="hud-value" id="hud-time">300</span>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">MẠNG</span>
+                <span class="hud-value" id="hud-lives">❤️ x3</span>
+              </div>
+              <div class="hud-item">
+                <span class="hud-label">TRẠNG THÁI</span>
+                <span class="hud-value" id="hud-power">NHỎ</span>
+              </div>
+            </div>
+
+            <canvas id="game-canvas" class="game-canvas" width="800" height="450" aria-label="Khung trò chơi Super Mario"></canvas>
+
+            <!-- MENU GAME ĐẦY ĐỦ CHỨC NĂNG TRONG GAMEPLAY -->
+            <div id="game-menu-overlay" class="game-menu-overlay" role="dialog" aria-modal="false" aria-labelledby="gm-title" hidden>
+              <div class="game-menu-panel">
+                <div class="game-menu-header">
+                  <div>
+                    <h2 id="gm-title" class="pixel-heading">MENU GAME</h2>
+                    <p id="gm-subtitle">Tạm dừng • Chọn màn, đổi nhân vật &amp; tùy chỉnh âm thanh trực tiếp</p>
+                  </div>
+                  <button type="button" id="btn-close-game-menu" class="icon-btn" aria-label="Đóng Menu Game">✕</button>
+                </div>
+
+                <div class="game-menu-actions-bar">
+                  <button type="button" id="btn-gm-resume" class="btn btn-primary btn-sm">▶ Tiếp tục</button>
+                  <button type="button" id="btn-gm-restart" class="btn btn-outline btn-sm">🔄 Chơi lại</button>
+                  <button type="button" id="btn-gm-fullscreen" class="btn btn-secondary btn-sm">⛶ Toàn màn hình</button>
+                  <button type="button" id="btn-gm-keys" class="btn btn-outline btn-sm">⌨️ Phím tắt</button>
+                  <button type="button" id="btn-gm-home" class="btn btn-danger btn-sm">🏠 Trang chủ</button>
+                </div>
+
+                <div class="game-menu-body">
+                  <div class="gm-section">
+                    <h3>🗺️ Chọn Màn Chơi</h3>
+                    <div id="gm-level-list" class="gm-level-grid"></div>
+                  </div>
+
+                  <div class="gm-section">
+                    <h3>🎭 Đổi Nhân Vật</h3>
+                    <div id="gm-char-list" class="gm-char-grid"></div>
+
+                    <h3 style="margin-top:14px;">🔊 Âm Thanh</h3>
+                    <div class="gm-audio-box">
+                      <div class="gm-slider-row">
+                        <label for="gm-bgm-vol">Nhạc nền</label>
+                        <input type="range" id="gm-bgm-vol" min="0" max="100" value="40" />
+                        <span id="gm-bgm-val">40%</span>
+                      </div>
+                      <div class="gm-slider-row">
+                        <label for="gm-sfx-vol">Hiệu ứng</label>
+                        <input type="range" id="gm-sfx-vol" min="0" max="100" value="70" />
+                        <span id="gm-sfx-val">70%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="game-overlay" class="game-overlay" role="dialog" aria-modal="false" aria-labelledby="overlay-title" hidden>
+              <div class="game-overlay-box">
+                <h2 id="overlay-title" class="pixel-heading">TẠM DỪNG</h2>
+                <p id="overlay-subtitle" class="overlay-subtitle"></p>
+                <div id="overlay-stats" class="overlay-stats"></div>
+                <div class="overlay-actions">
+                  <button type="button" id="btn-overlay-primary" class="btn btn-primary">▶ Tiếp tục</button>
+                  <button type="button" id="btn-overlay-secondary" class="btn btn-outline">🏠 Về trang chủ</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="touch-gamepad" class="touch-gamepad" aria-label="Bộ điều khiển cảm ứng">
+              <div class="dpad-group">
+                <button type="button" class="touch-btn dpad-btn" data-action="left" aria-label="Đi sang trái">◀</button>
+                <button type="button" class="touch-btn dpad-btn" data-action="down" aria-label="Ngồi xuống">▼</button>
+                <button type="button" class="touch-btn dpad-btn" data-action="right" aria-label="Đi sang phải">▶</button>
+              </div>
+              <div class="action-group">
+                <button type="button" class="touch-btn action-btn btn-fire" data-action="run" aria-label="Chạy hoặc bắn lửa">B</button>
+                <button type="button" class="touch-btn action-btn btn-jump" data-action="jump" aria-label="Nhảy">A</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="game-controls-legend" class="controls-legend pixel-card" aria-label="Hướng dẫn phím bấm hiện tại"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TRANG THÀNH TỰU & TIẾN ĐỘ RIÊNG (#achievements) ==================== -->
+    <section id="view-achievements" class="spa-view" aria-labelledby="achievements-page-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="achievements-page-heading">Thành Tựu &amp; Tiến Độ</h1>
+          <p>Theo dõi vòng tròn hoàn thành, số thế giới đã mở khóa và chinh phục trọn bộ 6 huy hiệu thành tựu Mario Pixel.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <span>Thành tựu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview-wrap">
+        <div class="container">
+          <div class="achievements-overview-grid">
+            <!-- Cột Trái: Tổng quan tài khoản & Vòng tròn tiến độ -->
+            <div class="pixel-card">
+              <div class="hero-status-top">
+                <span id="home-account-status-badge" class="account-pill guest">CHẾ ĐỘ KHÁCH</span>
+                <span id="home-stat-users-pill" class="rank-pill">Thành viên: <strong id="home-stat-users">0</strong></span>
+              </div>
+
+              <div class="sidebar-mascot-row">
+                <div class="sidebar-gif-frame">
+                  <img src="./assets/mario-sway.gif" alt="Mario Pixel lắc lư" class="hero-mario-gif" width="48" height="48" />
+                </div>
+                <div class="sidebar-mascot-info">
+                  <h4 id="home-hero-char-name">Mario • Cân bằng</h4>
+                  <p>Tiến độ lưu riêng theo từng tài khoản</p>
+                </div>
+              </div>
+
+              <div class="hero-prog-track" aria-label="Tiến độ hoàn thành thành tựu">
+                <div id="home-hero-progress-bar" class="hero-prog-fill" style="width: 15%"></div>
+              </div>
+
+              <div class="hero-mini-stats">
+                <div class="hero-mini-stat"><strong id="home-stat-coins">0</strong><span>🪙 Xu</span></div>
+                <div class="hero-mini-stat"><strong id="home-stat-enemies">0</strong><span>👾 Quái</span></div>
+                <div class="hero-mini-stat"><strong id="home-stat-achievements">0/6</strong><span>🏆 Huy hiệu</span></div>
+              </div>
+
+              <div class="sidebar-ring-row">
+                <div class="ring-wrapper">
+                  <svg class="mastery-ring" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ring-bg" cx="60" cy="60" r="50" />
+                    <circle id="home-ring-progress" class="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                  </svg>
+                  <div class="ring-center">
+                    <strong id="home-ring-percent">0%</strong>
+                    <span>Đạt được</span>
+                  </div>
+                </div>
+                <div class="sidebar-kpi-list">
+                  <div class="sidebar-kpi-row"><span>Màn đã qua</span><strong id="home-kpi-cleared">0 màn</strong></div>
+                  <div class="sidebar-kpi-row"><span>Tổng xu</span><strong id="home-kpi-coins">0 xu</strong></div>
+                  <div class="sidebar-kpi-row"><span>Quái hạ</span><strong id="home-kpi-enemies">0 quái</strong></div>
+                </div>
+              </div>
+
+              <div class="worlds-prog-box">
+                <div class="worlds-prog-head">
+                  <span>Mở khóa Thế giới</span>
+                  <strong id="home-worlds-unlocked-text">1 / 3 Thế giới</strong>
+                </div>
+                <div class="hero-prog-track" style="margin-bottom:0;">
+                  <div id="home-worlds-bar" class="hero-prog-fill" style="width: 33%"></div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <button type="button" id="btn-progress-play" class="btn btn-primary btn-sm" style="flex:1;">▶ Chơi tiếp ngay</button>
+                <a href="#games" class="btn btn-outline btn-sm">Chọn màn chơi</a>
+              </div>
+            </div>
+
+            <!-- Cột Phải: Danh sách nhiệm vụ ngắn gọn -->
+            <div class="pixel-card">
+              <h2 class="card-title">Tiến độ Nhiệm vụ</h2>
+              <div id="home-quest-list" class="quest-list"></div>
+            </div>
+          </div>
+
+          <!-- Lưới 6 Huy hiệu Thành tựu -->
+          <div id="section-achievements-list">
+            <div class="section-header-inline">
+              <h2 class="card-title" style="margin-bottom:0;">🏅 Danh sách Huy hiệu Thành tựu</h2>
+              <span id="achievements-progress-text" class="pixel-tag tag-gold">0 / 6 đã mở khóa</span>
+            </div>
+            <div id="achievements-grid" class="achievements-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: HỒ SƠ & THỐNG KÊ TRÒ CHƠI (#profile) ==================== -->
+    <section id="view-profile" class="spa-view" aria-labelledby="profile-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="profile-heading">Tài khoản &amp; Hồ sơ</h1>
+          <p>Quản lý tài khoản, tùy chỉnh nhân vật, đổi mật khẩu và theo dõi thống kê trò chơi.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <span>Hồ sơ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subview-wrap">
+        <div class="container">
+          <div id="profile-account-banner" class="pixel-card account-banner"></div>
+
+          <div class="profile-grid">
+            <div class="profile-left-col">
+              <form id="profile-form" class="pixel-card profile-form" novalidate>
+                <h2 class="card-title">🎭 Thiết lập Nhân vật &amp; Tên tài khoản</h2>
+
+                <div class="form-field">
+                  <label for="profile-name">Tên tài khoản (2–24 ký tự)</label>
+                  <input type="text" id="profile-name" class="retro-input" required minlength="2" maxlength="24" autocomplete="off" />
+                  <span id="profile-name-error" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <span class="field-label">Chọn Avatar Pixel</span>
+                  <div id="avatar-picker" class="picker-grid avatar-grid" role="radiogroup" aria-label="Chọn Avatar"></div>
+                </div>
+
+                <div class="form-field">
+                  <span class="field-label">Chọn Nhân vật thi đấu</span>
+                  <div id="character-picker" class="picker-grid character-grid" role="radiogroup" aria-label="Chọn Nhân vật"></div>
+                </div>
+
+                <button type="submit" id="btn-save-profile" class="btn btn-primary">💾 Lưu Hồ sơ</button>
+              </form>
+
+              <form id="change-password-form" class="pixel-card password-form" novalidate hidden>
+                <h2 class="card-title">Đổi Mật khẩu Tài khoản</h2>
+                <div class="form-field">
+                  <label for="pw-current">Mật khẩu hiện tại</label>
+                  <input type="password" id="pw-current" class="retro-input" required autocomplete="current-password" />
+                </div>
+                <div class="form-field">
+                  <label for="pw-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                  <input type="password" id="pw-new" class="retro-input" required minlength="6" autocomplete="new-password" />
+                </div>
+                <div class="form-field">
+                  <label for="pw-confirm">Nhập lại mật khẩu mới</label>
+                  <input type="password" id="pw-confirm" class="retro-input" required minlength="6" autocomplete="new-password" />
+                </div>
+                <span id="pw-error" class="field-error" role="alert"></span>
+                <button type="submit" class="btn btn-secondary btn-sm">Cập nhật Mật khẩu</button>
+              </form>
+            </div>
+
+            <div class="pixel-card profile-stats-panel" id="section-profile-stats">
+              <h2 class="card-title">📊 Thống kê Trò chơi</h2>
+              <div id="profile-stats-cards" class="stats-grid"></div>
+              <h3 class="chart-heading">Biểu đồ Hoạt động</h3>
+              <div id="profile-chart" class="bar-chart" aria-label="Biểu đồ thống kê người chơi"></div>
+              <div style="margin-top:24px;">
+                <a href="#achievements" class="btn btn-outline btn-sm">🏅 Xem trang Thành tựu →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: LIÊN HỆ GỬI MAIL THẬT (#contact) ==================== -->
+    <section id="view-contact" class="spa-view" aria-labelledby="contact-heading" hidden>
+      <div class="page-top-banner">
+        <div class="container">
+          <h1 id="contact-heading">Liên hệ</h1>
+          <p>Thông tin sinh viên thực hiện đồ án Bài Tập Cuối Kỳ Môn Lập Trình Web — Trường Đại học Văn Hiến.</p>
+          <div class="page-breadcrumb">
+            <a href="#home">Trang chủ</a> / <span>Liên hệ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-page">
+        <div class="container">
+          <div class="contact-grid">
+            <div>
+              <form id="contact-form" class="contact-form" novalidate>
+                <input type="text" id="contact-name" placeholder="Họ và tên của bạn" required />
+                <input type="email" id="contact-email" placeholder="Email của bạn" required />
+                <input type="text" id="contact-subject" placeholder="Chủ đề góp ý" required />
+                <textarea id="contact-message" placeholder="Nội dung lời nhắn..." required></textarea>
+                <span id="contact-error" class="field-error" role="alert" style="display:block; margin-bottom:16px;"></span>
+                <button type="submit" id="btn-contact-submit" class="site-btn">
+                  Gửi tin nhắn <img src="./assets/icons/double-arrow.png" alt="" aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+
+            <div class="contact-text">
+              <div class="contact-author-head">
+                <div class="dev-pixel-portrait" aria-hidden="true">
+                  <img src="./assets/mario-sway.gif" alt="Mario Pixel" class="dev-mario-gif" width="70" height="70" />
+                </div>
+                <div>
+                  <h3>Trần Thanh Phát</h3>
+                  <span class="pixel-tag tag-gold">MSSV: 241A010063</span>
+                </div>
+              </div>
+
+              <p>
+                <strong>Trường Đại học Văn Hiến</strong> — Bài Tập Cuối Kỳ Môn Lập Trình Web.<br />
+                Sản phẩm web game <strong>MARIO PIXEL</strong> do sinh viên thực hiện bằng HTML5, CSS3 và JavaScript thuần,
+                lấy cảm hứng từ tựa game Super Mario Bros. kinh điển để học hỏi và thực hành thiết kế ứng dụng web.
+              </p>
+
+              <div class="cont-info">
+                <div class="ci-icon"><img src="./assets/icons/location.png" alt="" aria-hidden="true" /></div>
+                <div class="ci-text">Trường Đại học Văn Hiến • MSSV: 241A010063</div>
+              </div>
+              <div class="cont-info">
+                <div class="ci-icon"><img src="./assets/icons/phone.png" alt="" aria-hidden="true" /></div>
+                <div class="ci-text"><a href="tel:0789431903">0789431903</a></div>
+              </div>
+              <div class="cont-info">
+                <div class="ci-icon"><img src="./assets/icons/mail.png" alt="" aria-hidden="true" /></div>
+                <div class="ci-text"><a href="mailto:phatt6873@gmail.com">phatt6873@gmail.com</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ENDGAM FOOTER SECTION ==================== -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-inner">
+      <a href="#home" class="footer-brand" aria-label="Về đầu trang Mario Pixel">
+        <img src="./assets/mario-sway.gif" alt="Mario Pixel" width="50" height="50" />
+        <strong><span>MARIO</span>PIXEL</strong>
+      </a>
+
+      <ul class="footer-menu">
+        <li><a href="#home">Trang chủ</a></li>
+        <li><a href="#games">Game</a></li>
+        <li><a href="#achievements">Thành tựu</a></li>
+        <li><a href="#reviews">Đánh giá</a></li>
+        <li><a href="#profile">Hồ sơ</a></li>
+        <li><a href="#contact">Liên hệ</a></li>
+      </ul>
+
+      <div class="footer-contacts">
+        <span>👤 <strong>Trần Thanh Phát</strong> (MSSV: 241A010063)</span>
+        <span>🏫 Trường Đại học Văn Hiến</span>
+        <a href="mailto:phatt6873@gmail.com">📧 phatt6873@gmail.com</a>
+        <a href="tel:0789431903">📞 0789431903</a>
+      </div>
+
+      <p class="footer-copyright">
+        MARIO PIXEL • Bài Tập Cuối Kỳ Môn Lập Trình Web — Thực hiện bởi Trần Thanh Phát (241A010063 • ĐH Văn Hiến)
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL TÀI KHOẢN MARIO PIXEL (ĐÃ BỎ ICON CHÌA, NGÔI SAO & CHỮ VD) ==================== -->
+  <div id="modal-auth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title" hidden>
+    <div class="modal-card modal-auth-compact">
+      <div class="modal-header">
+        <h2 id="modal-auth-title" class="card-title">Tài khoản Mario Pixel</h2>
+        <button type="button" id="btn-close-auth" class="icon-btn" aria-label="Đóng cửa sổ tài khoản">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <form id="form-login" class="auth-form" novalidate>
+          <div class="form-field">
+            <label for="login-username">Email</label>
+            <input type="email" id="login-username" class="retro-input" placeholder="Nhập email..." required autocomplete="email" />
+          </div>
+          <div class="form-field">
+            <div class="label-between">
+              <label for="login-password">Mật khẩu</label>
+              <button type="button" id="btn-forgot-password" class="forgot-link">Quên mật khẩu?</button>
+            </div>
+            <input type="password" id="login-password" class="retro-input" placeholder="Nhập mật khẩu..." required autocomplete="current-password" />
+          </div>
+          <span id="login-error" class="field-error" role="alert"></span>
+          <button type="submit" class="btn btn-primary btn-full">ĐĂNG NHẬP</button>
+        </form>
+
+        <form id="form-register" class="auth-form" novalidate hidden>
+          <div class="form-field">
+            <label for="reg-displayname">Tên tài khoản</label>
+            <input type="text" id="reg-displayname" class="retro-input" placeholder="Nhập tên tài khoản..." required />
+          </div>
+          <div class="form-field">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" class="retro-input" placeholder="Nhập email..." required autocomplete="email" />
+          </div>
+          <div class="form-field">
+            <label for="reg-password">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input type="password" id="reg-password" class="retro-input" placeholder="Nhập mật khẩu..." required autocomplete="new-password" />
+          </div>
+          <span id="reg-error" class="field-error" role="alert"></span>
+          <button type="submit" class="btn btn-success btn-full">TẠO TÀI KHOẢN</button>
+        </form>
+
+        <form id="form-reset-password" class="auth-form" novalidate hidden>
+          <div id="reset-step-email">
+            <p class="settings-hint" style="margin-top:0; margin-bottom:14px;">
+              Nhập email bạn đã đăng ký. Hệ thống sẽ gửi <strong>mã xác nhận 6 số</strong> về hộp thư của bạn.
+            </p>
+            <div class="form-field">
+              <label for="reset-email">Email đã đăng ký</label>
+              <input type="email" id="reset-email" class="retro-input" placeholder="Nhập email..." required autocomplete="email" />
+            </div>
+            <span id="reset-email-error" class="field-error" role="alert"></span>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" id="btn-send-otp" class="btn btn-primary" style="flex:1;">Gửi mã về Email</button>
+              <button type="button" id="btn-back-to-login" class="btn btn-outline">← Quay lại</button>
+            </div>
+          </div>
+
+          <div id="reset-step-verify" hidden>
+            <div id="reset-status-box" class="otp-status-box" role="status" aria-live="polite"></div>
+            <div class="form-field">
+              <label for="reset-otp">Mã xác nhận 6 số từ Email</label>
+              <input type="text" id="reset-otp" class="retro-input otp-input" placeholder="Nhập 6 chữ số..." maxlength="6" inputmode="numeric" autocomplete="one-time-code" required />
+            </div>
+            <div class="form-field">
+              <label for="reset-new-pw">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <input type="password" id="reset-new-pw" class="retro-input" placeholder="Nhập mật khẩu mới..." required autocomplete="new-password" />
+            </div>
+            <span id="reset-error" class="field-error" role="alert"></span>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-warning" style="flex:1;">Đổi mật khẩu</button>
+              <button type="button" id="btn-resend-otp" class="btn btn-outline">Gửi lại mã</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT HỆ THỐNG ==================== -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-settings-title" class="card-title">⚙️ Cài đặt Hệ thống</h2>
+        <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Đóng cửa sổ cài đặt">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3>🔊 Âm thanh (Web Audio API)</h3>
+          <div class="slider-row">
+            <label for="setting-bgm-vol">Nhạc nền (BGM)</label>
+            <input type="range" id="setting-bgm-vol" min="0" max="100" value="40" />
+            <span id="setting-bgm-val" class="slider-val">40%</span>
+          </div>
+          <div class="slider-row">
+            <label for="setting-sfx-vol">Hiệu ứng (SFX)</label>
+            <input type="range" id="setting-sfx-vol" min="0" max="100" value="70" />
+            <span id="setting-sfx-val" class="slider-val">70%</span>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h3>⌨️ Tùy chỉnh Phím điều khiển</h3>
+            <button type="button" id="btn-reset-keys" class="btn btn-outline btn-xs">Mặc định</button>
+          </div>
+          <p class="settings-hint" style="margin-top:0;">Nhấp vào nút phím rồi nhấn phím bất kỳ trên bàn phím để thay đổi.</p>
+          <div id="keybindings-list" class="keybindings-list"></div>
+        </section>
+
+        <section class="settings-section">
+          <h3>💾 Sao lưu &amp; Khôi phục Dữ liệu (JSON)</h3>
+          <div class="backup-actions">
+            <button type="button" id="btn-export-save" class="btn btn-secondary btn-sm">📤 Xuất Save (.json)</button>
+            <button type="button" id="btn-import-save" class="btn btn-outline btn-sm">📥 Nhập Save (.json)</button>
+            <input type="file" id="save-import-file" accept=".json,application/json" hidden />
+            <button type="button" id="btn-reset-all-data" class="btn btn-danger btn-sm">⚠️ Đặt lại tiến độ tài khoản</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

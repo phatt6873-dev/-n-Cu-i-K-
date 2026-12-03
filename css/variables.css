@@ -1,0 +1,164 @@
+/* ==========================================================================
+   variables.css — EndGam Gaming Template × Mario Pixel Design System
+   Signature Dark Purple/Navy (#081624, #0c062e, #501755 -> #2d1854) + Neon Magenta (#b01ba5)
+   ========================================================================== */
+
+:root {
+  /* Fonts: Pixelify Sans (Full Vietnamese Pixel Art) + Press Start 2P (NES Arcade Hero & HUD) */
+  --font-display: 'Pixelify Sans', 'VT323', monospace;
+  --font-body: 'Pixelify Sans', 'VT323', monospace;
+  --font-pixel: 'Press Start 2P', 'Pixelify Sans', monospace;
+
+  /* EndGam Brand Palette */
+  --eg-header: #081624;
+  --eg-deep: #0c062e;
+  --eg-purple-dark: #2d1854;
+  --eg-purple-mid: #501755;
+  --eg-widget: #34164b;
+  --eg-author: #3a1854;
+  --eg-filter-bg: #6f2b95;
+  --eg-magenta: #b01ba5;
+  --eg-magenta-bright: #e21ee4;
+  --eg-magenta-glow: 0 0 9px 3px rgba(226, 30, 228, 0.28);
+  --eg-magenta-glow-strong: 0 0 18px 4px rgba(226, 30, 228, 0.45);
+
+  /* Mario Accent Tokens */
+  --mario-red: #e52521;
+  --mario-yellow: #fbd000;
+  --mario-green: #22c55e;
+  --mario-blue: #38bdf8;
+  --mario-orange: #f97316;
+
+  /* Semantic Surface & Text Tokens (Default: EndGam Dark Gaming) */
+  --bg-page: #0c062e;
+  --bg-surface: #1b0d38;
+  --bg-surface-elevated: #28134d;
+  --bg-widget: #34164b;
+  --bg-gradient-main: linear-gradient(45deg, #501755 0%, #2d1854 100%);
+  --bg-gradient-cta: linear-gradient(to right, #3e0f3d 0%, #1c0f3b 100%);
+  --bg-gradient-footer: linear-gradient(to right, #330d38 0%, #190d36 100%);
+
+  --text-primary: #ffffff;
+  --text-secondary: #c7c3da;
+  --text-muted: #9190a5;
+
+  --border-subtle: rgba(176, 27, 165, 0.32);
+  --border-strong: #b01ba5;
+  --card-shadow: 0 14px 36px rgba(5, 3, 18, 0.48);
+
+  /* Layout Metrics */
+  --max-width: 1175px;
+  --header-height: 82px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Transitions */
+  --transition-fast: 180ms ease;
+  --transition-med: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Optional Light Theme Variant (Preserves EndGam Header & Magenta Identity) */
+[data-theme="light"] {
+  --bg-page: #f4f1f8;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8f4fc;
+  --bg-widget: #efe7f7;
+  --bg-gradient-main: linear-gradient(45deg, #f3e8ff 0%, #ede9fe 100%);
+  --bg-gradient-cta: linear-gradient(to right, #3e0f3d 0%, #1c0f3b 100%);
+  --bg-gradient-footer: linear-gradient(to right, #330d38 0%, #190d36 100%);
+
+  --text-primary: #1a102b;
+  --text-secondary: #4a3f63;
+  --text-muted: #6e6387;
+
+  --border-subtle: rgba(176, 27, 165, 0.25);
+  --border-strong: #b01ba5;
+  --card-shadow: 0 12px 28px rgba(45, 24, 84, 0.1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--eg-magenta-bright);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 18px;
+  background: var(--eg-magenta);
+  color: #ffffff;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Pixel Typography Helper */
+.pixel-heading,
+.font-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.04em;
+}
